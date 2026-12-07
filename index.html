@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EGL-Agent uses visual tool feedback to improve single-query UAV cross-view geo-localization. Explore qualitative cases and benchmark results.">
+<title>EGL-Agent | Cross-View Geo-Localization</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="paper-header wrap">
+<h1>EGL-Agent: Evidence-Guided Tool Use for Cross-View Geo-Localization</h1>
+<p class="paper-authors">Anonymous authors</p>
+<p class="paper-topic">CVPR 2027 submission</p>
+<div class="paper-links" aria-label="Project resources">
+<button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6"/></svg>Paper</button>
+<button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg>Code</button>
+</div>
+<p class="resource-status">Public links pending.</p>
+</header>
+<figure class="overview"><a href="overview.webp" aria-label="Open the full results overview"><img src="overview.webp" alt="Four cases showing UAV queries, initial satellite matches, corrected matches, and refined positions"></a></figure>
+<main id="main" class="paper-body">
+<section class="section" id="abstract"><div class="wrap prose">
+<h2>Abstract</h2>
+<p>Cross-view geo-localization (CVGL) for unmanned aerial vehicles (UAVs) has advanced in satellite image retrieval and camera-position estimation, yet complete localization requires connecting these capabilities. Recent approaches strengthen this connection through candidate reranking or multi-view reconstruction. However, a plausible satellite match does not guarantee a reliable camera position, and further refinement can compound an earlier error. This raises a critical challenge: deciding when to revisit the match, when to refine the position, and which estimate to trust. To address this challenge, we propose the <strong>E</strong>vidence-<strong>G</strong>uided <strong>L</strong>ocalization Agent (EGL-Agent), which transforms a fixed retrieval-localization cascade into a process that revises its decisions through visual tool feedback. Given a single UAV query and a satellite gallery, its vision-language model (VLM) controller selects CVGL-specific tools to acquire evidence and explore position hypotheses within a fixed budget.</p>
+<p>The controller uses accumulated evidence to guide subsequent computation and retains earlier hypotheses for final selection. To support evaluation, we extend University-1652 and UniGeoRS with camera-position pseudo-annotations derived from offline multi-view reconstruction and satellite registration. Experiments on both datasets show that EGL-Agent consistently improves end-to-end localization over a fixed retrieval and localization pipeline.</p>
+</div></section>
+
+<section class="section wrap" id="method">
+<h2>Method</h2>
+<p class="prose">EGL-Agent starts with satellite candidates and an initial camera-position estimate. The controller can reassess the satellite match using DBR or RBR, or refine a retained position using RandSR or RefSR. It uses the outputs of these tools to decide what to do next and which estimate to return.</p>
+<figure class="method"><a href="method.webp" aria-label="Open the full method diagram"><img src="method.webp" alt="EGL-Agent workflow showing initial retrieval and localization, visual tools, and hypothesis selection"></a><figcaption>EGL-Agent inference workflow.</figcaption></figure>
+</section>
+
+<section class="section" id="examples"><div class="wrap">
+<h2>Data Visualization</h2>
+<p class="prose">University1652-Loc and UniGeoRS-Loc pair UAV queries with satellite imagery and reconstruction-derived camera-position annotations. These selected examples show the query, the initial and corrected satellite matches, and the position estimates on the corrected crop.</p>
+
+<p class="sr-only" id="case-status" role="status"></p>
+<div class="panels">
+<figure><img data-panel="1" src="case-1-1.webp" alt="Oblique UAV query"><figcaption>UAV query</figcaption></figure>
+<figure><img data-panel="2" src="case-1-2.webp" alt="Incorrect initial Top-1 satellite match"><figcaption>Initial Top-1</figcaption></figure>
+<figure><img data-panel="3" src="case-1-3.webp" alt="Correct satellite match promoted by reranking"><figcaption>DBR / RBR correction</figcaption></figure>
+<figure><img data-panel="4" src="case-1-4.webp" alt="Base and refined camera estimates shown against the reference annotation"><figcaption>Position refinement</figcaption></figure>
+</div>
+<div class="case-controls" aria-label="Select an example">
+<button type="button" aria-pressed="true" data-case="1"><img src="case-1-1.webp" alt=""><span>Case 1</span></button><button type="button" aria-pressed="false" data-case="2"><img src="case-2-1.webp" alt=""><span>Case 2</span></button><button type="button" aria-pressed="false" data-case="3"><img src="case-3-1.webp" alt=""><span>Case 3</span></button><button type="button" aria-pressed="false" data-case="4"><img src="case-4-1.webp" alt=""><span>Case 4</span></button>
+</div>
+<p class="legend"><span class="base">✕</span> Localizer <span class="refined">◆</span> Refined estimate <span class="gt">★</span> Reference annotation</p>
+<p class="note">Red and green borders mark the incorrect and corrected matches. Gray regions extend the coordinate canvas beyond the satellite crop.</p>
+
+</div></section>
+
+<section class="section wrap" id="results">
+<h2>Results</h2>
+<p class="prose">End-to-end localization recall measures the percentage of queries whose estimates fall within each distance threshold under the dataset’s evaluation scale.</p>
+<div class="comparison-picker"><label for="dataset">Benchmark</label>
+<select id="dataset"><option value="university">University1652-Loc</option><option value="geors">UniGeoRS-Loc</option></select></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="End-to-end recall table"><table>
+<caption class="sr-only" id="table-caption">University1652-Loc end-to-end recall in percent</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">R@50</th><th scope="col">R@100</th><th scope="col">R@200</th></tr></thead>
+<tbody id="result-rows"></tbody>
+</table></div>
+<p class="note" id="gain" aria-live="polite"></p>
+<p class="note">The oracle uses the reference annotation offline to select a legal endpoint. Missing predictions count as misses.</p>
+
+</section>
+
+<section class="section" id="bibtex"><div class="wrap prose">
+<div class="citation-heading"><h2>BibTeX</h2><button type="button" id="copy-bibtex" hidden>Copy BibTeX</button></div>
+<pre><code>@unpublished{eglagent,
+  title = {EGL-Agent: Evidence-Guided Tool Use for
+           Cross-View Geo-Localization},
+  note  = {Manuscript}
+}</code></pre>
+<p class="note">Draft citation. Author and publication details will be added to the public citation.</p>
+</div></section>
+
+</main>
+<footer class="site-footer" id="acknowledgements"><div class="wrap prose">
+<h2>Acknowledgements</h2>
+<p>The project page layout was inspired by the <a href="https://charme4d.github.io/">CHARME4D project page</a>.</p>
+</div></footer>
+</body>
+</html>
